@@ -13,7 +13,28 @@ cartDialogStyles.href='/css/cart-dialog.css';
 document.head.append(cartDialogStyles);
 if(header){
     header.className='site-header';
-    header.innerHTML=`<div class="header-inner"><button class="menu-toggle" aria-label="Open navigation">☰</button><a class="brand" href="shop.html"><img src="assets/images/rinqsy-logo.webp" alt="Rinqsy Jewellery official logo"></a><nav class="nav"><a href="index.html">Home</a><a href="new-arrivals.html">New Arrival</a><a href="jewellery.html">Jewellery</a><a href="watches.html">Watches</a><a href="sale.html">Sale</a></nav><div class="header-actions"><a class="icon-link" href="login.html">♙ <span class="account-label">Account</span></a><a class="icon-link" href="wishlist.html">♡ <span class="count" id="wish-count">0</span></a><a class="icon-link" href="cart.html">Bag <span class="count" id="cart-count">0</span></a></div></div>`;
+    header.innerHTML=`
+        <div class="header-inner">
+            <div class="header-brand-group">
+                <button class="menu-toggle" aria-label="Open navigation" type="button" aria-expanded="false"><span aria-hidden="true"></span></button>
+                <a class="brand" href="index.html" aria-label="Rinqsy Jewellery home"><img src="assets/images/rinqsy-logo.png" alt="Rinqsy Jewellery official logo" width="1152" height="768"></a>
+            </div>
+            <nav class="nav" aria-label="Main navigation">
+                <a href="index.html">Home</a>
+                <a href="shop.html">Shop</a>
+                <a href="new-arrivals.html">New Arrivals</a>
+                <a href="jewellery.html">Jewellery</a>
+                <a href="watches.html">Watches</a>
+                <a href="sale.html">Sale</a>
+            </nav>
+            <div class="header-actions">
+                <button class="icon-link header-search" type="button" aria-label="Search" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="icon-link header-account" href="login.html" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.6-3.6 3.2-5.5 7-5.5s6.4 1.9 7 5.5"/></svg><span class="account-label">Account</span></a>
+                <a class="icon-link header-wishlist" href="wishlist.html" aria-label="Wishlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.2 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span class="count" id="wish-count" hidden>0</span></a>
+                <a class="icon-link header-bag" href="cart.html" aria-label="Shopping bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Zm4 1V6a3 3 0 0 1 6 0v3"/></svg><span class="count" id="cart-count" hidden>0</span></a>
+            </div>
+        </div>
+        <div class="header-search-panel" hidden><form id="header-search-form" role="search"><label for="header-search-input">Search Rinqsy</label><input id="header-search-input" type="search" placeholder="Search jewellery, watches..." autocomplete="off"><button type="submit">Search</button></form></div>`;
     const menuToggle=$('.menu-toggle',header), nav=$('.nav',header);
     nav.id='primary-navigation';
     menuToggle.type='button';
@@ -37,13 +58,49 @@ if(header){
             menuToggle.focus();
         }
     });
-    window.matchMedia('(min-width: 651px)').addEventListener('change',event=>{
+    window.matchMedia('(min-width: 901px)').addEventListener('change',event=>{
         if(event.matches)setMenuOpen(false);
+    });
+    const searchButton=$('.header-search',header);
+    const searchPanel=$('.header-search-panel',header);
+    const searchInput=$('#header-search-input',header);
+    searchButton.addEventListener('click',()=>{
+        const isOpen=searchButton.getAttribute('aria-expanded')==='true';
+        searchButton.setAttribute('aria-expanded',String(!isOpen));
+        searchPanel.hidden=isOpen;
+        if(!isOpen)searchInput.focus();
+    });
+    $('#header-search-form',header).addEventListener('submit',event=>{
+        event.preventDefault();
+        const query=searchInput.value.trim();
+        location.href=query?`shop.html?q=${encodeURIComponent(query)}`:'shop.html';
     });
 }
 if(footer){
     footer.className='site-footer';
-    footer.innerHTML=`<div class="footer-inner" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="footer-col" style="overflow-wrap:anywhere"><h4>Get In Touch</h4><p><strong>Address:</strong> 111, Block 5, Shah Faisal Colony, Karachi</p><p><strong>Email:</strong> rinqsysupport@gmail.com</p><p><strong>Phone:</strong> +92 332 2958298</p></div><div class="footer-col"><h4>Information</h4><a href="about.html">About Us</a><a href="contact.html">Contact Us</a><a href="policies/terms.html">Terms &amp; Conditions</a><a href="policies/privacy-policy.html">Privacy Policy</a><a href="policies/return-policy.html">Refund &amp; Exchange</a></div></div><div class="footer-bottom"><span>© ${new Date().getFullYear()} Rinqsy Jewellery. All rights reserved.</span><span>Elegance in Every Detail</span></div>`;
+    footer.innerHTML=`
+        <div class="footer-inner">
+            <div class="footer-col footer-contact">
+                <h4>Get In Touch</h4>
+                <p>Address: 111, Block 5, Shah Faisal Colony, Karachi</p>
+                <a href="mailto:rinqsysupport@gmail.com">Email: rinqsysupport@gmail.com</a>
+                <a href="tel:+923322958298">Phone: +92 332 2958298</a>
+            </div>
+            <div class="footer-col">
+                <h4>Customer Care</h4>
+                <a href="contact.html">Contact Us</a>
+                <a href="policies/shipping-policy.html">Shipping Policy</a>
+                <a href="policies/return-policy.html">Returns &amp; Exchange</a>
+            </div>
+            <div class="footer-col">
+                <h4>About Rinqsy</h4>
+                <a href="about.html">Our Story</a>
+                <a href="about.html">About Us</a>
+                <a href="policies/privacy-policy.html">Privacy Policy</a>
+                <a href="policies/terms.html">Terms &amp; Conditions</a>
+            </div>
+        </div>
+        <div class="footer-bottom"><span>© ${new Date().getFullYear()} Rinqsy Jewellery. All rights reserved.</span><span>Elegance in Every Detail</span></div>`;
 }
 const money=n=>'Rs. '+Number(n).toLocaleString('en-PK');
 function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -60,10 +117,23 @@ function showDialog(title,message,action,destination){$('#cart-dialog-title').te
 function showCartDialog(name){showDialog('Added to your bag',`${name} has been added to your bag.`,'View Cart','cart.html')}
 function showWishlistDialog(name){showDialog('Added to your wishlist',`${name} has been saved to your wishlist.`,'View Wishlist','wishlist.html')}
 function get(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}} function set(key,v){localStorage.setItem(key,JSON.stringify(v));updateCounts()}
-function updateCounts(){$('#cart-count')&&($('#cart-count').textContent=get('rinqsy-cart').reduce((n,x)=>n+x.qty,0));$('#wish-count')&&($('#wish-count').textContent=get('rinqsy-wishlist').length)}
+function updateCounts(){
+    const cartCount=get('rinqsy-cart').reduce((n,x)=>n+(Number(x.qty)||0),0);
+    const wishCount=get('rinqsy-wishlist').length;
+    const cartBadge=$('#cart-count');
+    const wishBadge=$('#wish-count');
+    if(cartBadge){
+        cartBadge.textContent=cartCount;
+        cartBadge.hidden=cartCount<1;
+    }
+    if(wishBadge){
+        wishBadge.textContent=wishCount;
+        wishBadge.hidden=wishCount<1;
+    }
+}
 window.rinqsyCart={get, set, add(id){if(!inventoryAvailable){toast('Live inventory is unavailable. Please try again later.');return}let product=products.find(p=>p.id===id);if(!product||product.stock<1){toast('This item is currently out of stock.');return}let c=get('rinqsy-cart'),x=c.find(p=>p.id===id);if(x&&x.qty>=product.stock){toast(`Only ${product.stock} available.`);return}x?x.qty++:c.push({id,qty:1});set('rinqsy-cart',c);showCartDialog(product.name)}};
-window.rinqsyWishlist={toggle(id){let w=get('rinqsy-wishlist');w.includes(id)?w=w.filter(x=>x!==id):w.push(id);set('rinqsy-wishlist',w);if(w.includes(id))showWishlistDialog(products.find(p=>p.id===id)?.name||'Your item');else toast('Removed from your wishlist.')}};
-function card(p){const unavailable=!inventoryAvailable||p.stock<1;return `<article class="product-card"><div class="product-image"><a href="product-details.html?id=${p.id}"><img loading="lazy" src="${p.image}" alt="${p.name}"></a><span class="product-tag">${p.discountPercent?p.discountPercent+'% off':p.tag||'Rinqsy edit'}</span><button class="wish-btn" data-wish="${p.id}" aria-label="Add ${p.name} to wishlist">♡</button></div><div class="product-info"><h3><a href="product-details.html?id=${p.id}">${p.name}</a></h3><div class="price">${money(p.price)} ${p.oldPrice?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</div><div class="product-actions"><button class="btn btn-gold" data-add="${p.id}" ${unavailable?'disabled':''}>${!inventoryAvailable?'Stock unavailable':p.stock<1?'Out of stock':'Add to bag'}</button><a class="btn" style="border:1px solid var(--line)" href="product-details.html?id=${p.id}">Details</a></div></div></article>`}
+window.rinqsyWishlist={toggle(id){let w=get('rinqsy-wishlist');w.includes(id)?w=w.filter(x=>x!==id):w.push(id);set('rinqsy-wishlist',w);document.querySelectorAll(`[data-wish="${id}"]`).forEach(button=>{const active=w.includes(id);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',`${active?'Remove':'Add'} ${products.find(p=>p.id===id)?.name||'item'} ${active?'from':'to'} wishlist`);});if(w.includes(id))showWishlistDialog(products.find(p=>p.id===id)?.name||'Your item');else toast('Removed from your wishlist.')}};
+function card(p){const unavailable=!inventoryAvailable||p.stock<1;const wished=get('rinqsy-wishlist').includes(p.id);return `<article class="product-card"><div class="product-image"><a href="product-details.html?id=${p.id}" aria-label="View ${p.name}"><img loading="lazy" decoding="async" src="${p.image}" alt="${p.name}" width="700" height="700"></a><span class="product-tag">${p.discountPercent?p.discountPercent+'% off':p.tag||'Rinqsy edit'}</span><button class="wish-btn${wished?' active':''}" data-wish="${p.id}" aria-label="${wished?'Remove':'Add'} ${p.name} ${wished?'from':'to'} wishlist" aria-pressed="${wished}">♡</button></div><div class="product-info"><h3><a href="product-details.html?id=${p.id}">${p.name}</a></h3><div class="price">${money(p.price)} ${p.oldPrice?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</div><div class="product-actions"><button class="btn btn-gold" data-add="${p.id}" ${unavailable?'disabled':''}>${!inventoryAvailable?'Stock unavailable':p.stock<1?'Out of stock':'Add to bag'}</button><a class="btn" href="product-details.html?id=${p.id}">View details</a></div></div></article>`}
 function renderProducts(list,target){if(!target)return;target.innerHTML=list.length?list.map(card).join(''):'<p class="empty-state">No products found. Please try another selection.</p>';target.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>rinqsyCart.add(b.dataset.add));target.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>rinqsyWishlist.toggle(b.dataset.wish))}
 try{
     const response=await fetch('/api/products');
@@ -82,12 +152,12 @@ if(page==='home'){
     renderProducts(products.filter(p=>p.tag==='Bestseller').concat(products.filter(p=>p.tag==='Popular')).slice(0,4),$('#home-best-products'));
 }
 if(['shop','jewellery','watches','sale','earrings','necklaces','bracelets','rings','new','best'].includes(page)){
-const content=$('#page-content');if(content){let category=['earrings','necklaces','bracelets','rings'].includes(page)?page:null;let list=products.filter(p=>!category||p.category===category);if(page==='jewellery')list=products.filter(p=>p.category!=='watches');if(page==='watches')list=products.filter(p=>p.category==='watches');if(page==='sale')list=products.filter(p=>p.saleFeatured&&p.discountPercent>0&&p.oldPrice>p.price);if(page==='new')list=products.filter(p=>p.tag==='New');if(page==='best')list=products.filter(p=>['Bestseller','Popular'].includes(p.tag));content.className='page-content';content.innerHTML=`<div class="shop-toolbar"><input id="product-search" placeholder="Search jewellery..."><select id="sort-products" aria-label="Sort products"><option value="default">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name: A to Z</option></select><span id="product-result-count"></span></div><div id="catalogue-grid" class="product-grid"></div>`;const draw=()=>{let q=$('#product-search').value.toLowerCase(),sort=$('#sort-products').value,filtered=list.filter(p=>p.name.toLowerCase().includes(q));if(sort==='low')filtered.sort((a,b)=>a.price-b.price);if(sort==='high')filtered.sort((a,b)=>b.price-a.price);if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));$('#product-result-count').textContent=filtered.length+' pieces';renderProducts(filtered,$('#catalogue-grid'))};$('#product-search').oninput=draw;$('#sort-products').onchange=draw;draw();}}
+const content=$('#page-content');if(content){let category=['earrings','necklaces','bracelets','rings'].includes(page)?page:null;let list=products.filter(p=>!category||p.category===category);if(page==='jewellery')list=products.filter(p=>p.category!=='watches');if(page==='watches')list=products.filter(p=>p.category==='watches');if(page==='sale')list=products.filter(p=>p.saleFeatured&&p.discountPercent>0&&p.oldPrice>p.price);if(page==='new')list=products.filter(p=>p.tag==='New');if(page==='best')list=products.filter(p=>['Bestseller','Popular'].includes(p.tag));content.className='page-content';const queryParam=new URLSearchParams(location.search).get('q')||'';content.innerHTML=`<div class="shop-toolbar"><label class="shop-search-label" for="product-search">Search the collection</label><input id="product-search" type="search" value="${queryParam.replace(/"/g,'&quot;')}" placeholder="Search jewellery or watches..."><select id="sort-products" aria-label="Sort products"><option value="default">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name: A to Z</option></select><span id="product-result-count"></span></div><div id="catalogue-grid" class="product-grid"></div>`;const draw=()=>{let q=$('#product-search').value.toLowerCase(),sort=$('#sort-products').value,filtered=list.filter(p=>p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q));if(sort==='low')filtered.sort((a,b)=>a.price-b.price);if(sort==='high')filtered.sort((a,b)=>b.price-a.price);if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));$('#product-result-count').textContent=filtered.length+(filtered.length===1?' piece':' pieces');renderProducts(filtered,$('#catalogue-grid'))};$('#product-search').oninput=draw;$('#sort-products').onchange=draw;draw();}}
 if(page==='product'){
     const p=products.find(x=>x.id===new URLSearchParams(location.search).get('id'))||products[0];
     const c=$('#page-content');
     c.className='page-content';
-    c.innerHTML=`<div class="checkout-layout"><img src="${p.image}" alt="${p.name}" style="width:100%;max-height:560px;object-fit:cover"><div><span class="eyebrow">RINQSY COLLECTION</span><h1 style="font-family:'Playfair Display';font-size:42px">${p.name}</h1><p class="price">${money(p.price)} ${p.oldPrice?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</p><p style="color:var(--muted);line-height:1.9">${p.description}</p><p>Availability: ${!inventoryAvailable?'Currently unavailable':p.stock>0?`${p.stock} in stock`:'Out of stock'}</p><label>Quantity <input id="detail-qty" type="number" min="1" max="${p.stock}" value="1" style="padding:10px;width:75px;border:1px solid var(--line)"></label><div class="product-actions"><button class="btn btn-gold" id="detail-add" ${!inventoryAvailable||p.stock<1?'disabled':''}>Add to bag</button><button class="btn" id="detail-wish" style="border:1px solid var(--line)">♡ Wishlist</button></div><p style="font-size:12px;color:var(--muted)">Cash on Delivery · Rs. 250 standard delivery · Free delivery on eligible orders of Rs. 5,000+</p></div></div>`;
+    c.innerHTML=`<div class="checkout-layout"><img src="${p.image}" alt="${p.name}" style="width:100%;max-height:560px;object-fit:cover"><div><span class="eyebrow">RINQSY COLLECTION</span><h1 style="font-family:'Cormorant Garamond';font-size:42px">${p.name}</h1><p class="price">${money(p.price)} ${p.oldPrice?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</p><p style="color:var(--muted);line-height:1.9">${p.description}</p><p>Availability: ${!inventoryAvailable?'Currently unavailable':p.stock>0?`${p.stock} in stock`:'Out of stock'}</p><label>Quantity <input id="detail-qty" type="number" min="1" max="${p.stock}" value="1" style="padding:10px;width:75px;border:1px solid var(--line)"></label><div class="product-actions"><button class="btn btn-gold" id="detail-add" ${!inventoryAvailable||p.stock<1?'disabled':''}>Add to bag</button><button class="btn" id="detail-wish" style="border:1px solid var(--line)">♡ Wishlist</button></div><p style="font-size:12px;color:var(--muted)">Cash on Delivery · Rs. 250 standard delivery · Free delivery on eligible orders of Rs. 5,000+</p></div></div>`;
     $('#detail-add').onclick=()=>{
         if(!inventoryAvailable||p.stock<1){toast('Live stock is unavailable. Please try again later.');return}
         const qty=Math.max(1,Math.min(p.stock,Number($('#detail-qty').value)||1));

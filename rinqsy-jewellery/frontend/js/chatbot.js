@@ -75,11 +75,11 @@
 
         const root = document.createElement('div');
         root.className = isFullPage ? 'rinqsy-chat-page-app' : 'rinqsy-chat-root';
-        root.innerHTML = `${isFullPage ? '' : '<button class="rinqsy-chat-launcher" type="button" aria-label="Open Rinqsy AI assistant" aria-expanded="false" title="Chat with Rinqsy Assistant"><span aria-hidden="true">✦</span></button>'}
+        root.innerHTML = `${isFullPage ? '' : '<button class="rinqsy-chat-launcher" type="button" aria-label="Open Rinqsy AI assistant" aria-expanded="false" title="Chat with Rinqsy Assistant"><img src="assets/images/rinqsy-chatbot-emblem.png" alt="" aria-hidden="true"></button>'}
             <section class="rinqsy-chat-window${isFullPage ? ' rinqsy-chat-window--page' : ''}" aria-label="Rinqsy AI assistant" ${isFullPage ? '' : 'role="dialog" aria-modal="false" hidden'}>
                 <header class="rinqsy-chat-header">
                     <div class="rinqsy-chat-brand">
-                        <span class="rinqsy-chat-avatar" aria-hidden="true">✦</span>
+                        <img class="rinqsy-chat-logo" src="assets/images/rinqsy-chatbot-emblem.png" alt="" aria-hidden="true">
                         <div><strong>Rinqsy Assistant</strong><small>AI Assistant · 18+</small></div>
                     </div>
                     <div class="rinqsy-chat-header-actions">
@@ -93,7 +93,7 @@
                 <div class="rinqsy-chat-status" role="status" aria-live="polite"></div>
                 <div class="rinqsy-chat-body">
                     <div class="rinqsy-chat-age-gate" hidden>
-                        <span class="rinqsy-chat-avatar" aria-hidden="true">✦</span>
+                        <img class="rinqsy-chat-logo" src="assets/images/rinqsy-chatbot-emblem.png" alt="" aria-hidden="true">
                         <h2>Welcome to Rinqsy</h2>
                         <p>This AI chat is intended for adults aged 18 and over. Confirm your age to continue. This is a self-declaration, not identity verification.</p>
                         <p class="rinqsy-chat-privacy">Messages are processed by Google Gemini to generate replies. Avoid sharing sensitive or personal information.</p>
@@ -103,7 +103,7 @@
                         </div>
                     </div>
                     <div class="rinqsy-chat-welcome" hidden>
-                        <span class="rinqsy-chat-avatar" aria-hidden="true">✦</span>
+                        <img class="rinqsy-chat-logo" src="assets/images/rinqsy-chatbot-emblem.png" alt="" aria-hidden="true">
                         <h2>How can I help?</h2>
                         <p>Ask about Rinqsy products, delivery, payment, or published store policies. I’m an AI assistant and may make mistakes.</p>
                         <div class="rinqsy-chat-suggestions" aria-label="Suggested questions"></div>

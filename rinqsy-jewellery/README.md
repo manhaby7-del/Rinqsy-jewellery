@@ -1,6 +1,6 @@
 # Rinqsy Jewellery
 
-A responsive multi-page jewellery and luxury watch store built with HTML, CSS, Vanilla JavaScript, Node.js, Express and MongoDB. The original supplied Rinqsy logo is included unchanged at `frontend/assets/images/rinqsy-logo.webp`.
+A responsive multi-page jewellery and luxury watch store built with HTML, CSS, Vanilla JavaScript, Node.js, Express and MongoDB. The original supplied Rinqsy logo is included unchanged at `frontend/assets/images/rinqsy-logo.png`.
 
 ## Run locally
 1. Install Node.js and MongoDB.

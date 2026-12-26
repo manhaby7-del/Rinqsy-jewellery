@@ -2,10 +2,10 @@
 .rinqsy-chat-page-app {
     --chat-ink: #171923;
     --chat-muted: #74737a;
-    --chat-gold: #b78a4b;
-    --chat-line: #e9e3dc;
+    --chat-gold: #B89B66;
+    --chat-line: #E4DED3;
     color: var(--chat-ink);
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Manrope', sans-serif;
 }
 
 .rinqsy-chat-root {
@@ -22,7 +22,7 @@
     place-items: center;
     border: 0;
     border-radius: 50%;
-    background: var(--navy, #101b2d);
+    background: var(--navy, #101827);
     color: #f3d9ac;
     box-shadow: 0 8px 26px rgba(16, 27, 45, .26);
     cursor: pointer;
@@ -36,6 +36,19 @@
     box-shadow: 0 12px 30px rgba(16, 27, 45, .32);
 }
 
+.rinqsy-chat-launcher img {
+    width:52px;
+    height:52px;
+    object-fit:contain;
+}
+.rinqsy-chat-logo {
+    width:52px;
+    height:52px;
+    flex:0 0 52px;
+    object-fit:contain;
+    border-radius:8px;
+}
+
 .rinqsy-chat-launcher:focus-visible,
 .rinqsy-chat-root button:focus-visible,
 .rinqsy-chat-page-app button:focus-visible,
@@ -43,7 +56,7 @@
 .rinqsy-chat-root a:focus-visible,
 .rinqsy-chat-root textarea:focus-visible,
 .rinqsy-chat-page-app textarea:focus-visible {
-    outline: 3px solid #d7b77e;
+    outline: 3px solid #B89B66;
     outline-offset: 3px;
 }
 
@@ -59,7 +72,7 @@
     overflow: hidden;
     border: 1px solid rgba(16, 27, 45, .12);
     border-radius: 16px;
-    background: #fff;
+    background: #FAF8F4;
     box-shadow: 0 18px 54px rgba(16, 27, 45, .23);
     animation: rinqsy-chat-enter .2s ease-out both;
 }
@@ -75,8 +88,8 @@
     justify-content: space-between;
     gap: 12px;
     padding: 12px 14px;
-    background: var(--navy, #101b2d);
-    color: #fff;
+    background: var(--navy, #101827);
+    color: #FAF8F4;
 }
 
 .rinqsy-chat-brand,
@@ -123,7 +136,7 @@
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #fff;
+    color: #FAF8F4;
     cursor: pointer;
     font-size: 18px;
 }
@@ -143,7 +156,7 @@
 .rinqsy-chat-status {
     padding: 7px 15px;
     border-bottom: 1px solid var(--chat-line);
-    background: #fbf7f2;
+    background: #FAF8F4;
     color: var(--chat-muted);
     font-size: 10px;
 }
@@ -162,7 +175,7 @@
     flex: 1;
     min-height: 0;
     flex-direction: column;
-    background: #fff;
+    background: #FAF8F4;
 }
 
 .rinqsy-chat-age-gate,
@@ -180,7 +193,7 @@
 .rinqsy-chat-age-gate h2,
 .rinqsy-chat-welcome h2 {
     margin: 14px 0 8px;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: 24px;
     font-weight: 500;
 }
@@ -196,7 +209,7 @@
     margin-top: 16px;
     padding: 10px 12px;
     border-left: 2px solid var(--chat-gold);
-    background: #fbf7f2;
+    background: #FAF8F4;
     font-size: 10px !important;
 }
 
@@ -214,7 +227,7 @@
 .rinqsy-chat-decline {
     min-height: 38px;
     border: 1px solid var(--chat-line);
-    background: #fff;
+    background: #FAF8F4;
     color: var(--chat-ink);
     cursor: pointer;
 }
@@ -229,7 +242,7 @@
     padding: 9px 11px;
     border: 1px solid var(--chat-line);
     border-radius: 9px;
-    background: #fff;
+    background: #FAF8F4;
     color: #4a3e32;
     cursor: pointer;
     text-align: left;
@@ -239,7 +252,7 @@
 
 .rinqsy-chat-suggestions button:hover {
     border-color: var(--chat-gold);
-    background: #fbf7f2;
+    background: #FAF8F4;
 }
 
 .rinqsy-chat-setup-notice {
@@ -276,13 +289,13 @@
     align-self: flex-start;
     border: 1px solid var(--chat-line);
     border-bottom-left-radius: 3px;
-    background: #fff;
+    background: #FAF8F4;
 }
 
 .rinqsy-chat-message--error {
     align-self: flex-start;
     border: 1px solid #e7c9b8;
-    background: #fff8f4;
+    background: #FAF8F48f4;
     color: #704333;
 }
 
@@ -364,7 +377,7 @@
     gap: 8px;
     padding: 12px;
     border-top: 1px solid var(--chat-line);
-    background: #fff;
+    background: #FAF8F4;
 }
 
 .rinqsy-chat-form textarea {
@@ -375,7 +388,7 @@
     padding: 11px 12px;
     border: 1px solid #ddd6ce;
     border-radius: 8px;
-    background: #fff;
+    background: #FAF8F4;
     color: var(--chat-ink);
     font-size: 12px;
     line-height: 1.5;
@@ -440,7 +453,7 @@
 
 .rinqsy-chat-page-heading h1 {
     margin: 8px 0;
-    font-family: 'Playfair Display', serif;
+    font-family: 'Cormorant Garamond', serif;
     font-size: clamp(30px, 5vw, 44px);
     font-weight: 500;
 }
@@ -464,7 +477,7 @@
 }
 
 .rinqsy-chat-window--page .rinqsy-chat-body {
-    background: #fff;
+    background: #FAF8F4;
 }
 
 .rinqsy-chat-window--page .rinqsy-chat-age-gate,
