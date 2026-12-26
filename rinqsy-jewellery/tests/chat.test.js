@@ -63,7 +63,7 @@ test('chat API explains missing Gemini configuration instead of fabricating a re
     const response = await fetch(`${baseUrl}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'What is delivery?', adultConfirmed: true })
+        body: JSON.stringify({ message: 'Tell me about Rinqsy history', adultConfirmed: true })
     });
     const result = await response.json();
     assert.equal(response.status, 503);

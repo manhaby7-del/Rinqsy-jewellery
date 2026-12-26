@@ -1,6 +1,6 @@
 WEBSITE NAME: Rinqsy Jewellery
 WEBSITE PURPOSE: Online retail of jewellery and watches, with delivery across courier-serviceable locations in Pakistan.
-LAST UPDATED: 2026-12-25T12:49:16.329Z
+LAST UPDATED: 2026-12-26T06:45:02.066Z
 
 WEBSITE PAGE DIRECTORY:
 - About Rinqsy | Rinqsy Jewellery: /about.html
@@ -101,15 +101,14 @@ Discover elegant artificial jewellery at Rinqsy Jewellery. Shop earrings, neckla
 ## Home | Rinqsy Jewellery — /index.html
 Discover elegant jewellery and watches at Rinqsy Jewellery. Shop earrings, necklaces, bracelets, rings and watches across Pakistan.
 - Elegance that speaks without words.
-- Discover thoughtfully selected jewellery made to bring a little sparkle to every moment.
+- Discover thoughtfully selected jewellery, designed to bring a little luxury to every occasion.
 - Shop by category
 - New favourites
-- Make every moment memorable.
-- From everyday favourites to statement-making details, find pieces that feel like you.
 - Best sellers
 - A little sparkle in your inbox.
 - Be first to hear about new arrivals and special updates.
-Page links: Shop the collection (/shop.html); Discover Rinqsy ↗ (/about.html); View all collections ↗ (/shop.html); Shop new arrivals ↗ (/new-arrivals.html); Explore the edit (/shop.html); See best sellers ↗ (/best-sellers.html)
+Image descriptions: Luxury gold earrings and necklace collection
+Page links: Explore the collection (/shop.html); Discover Rinqsy (/about.html); View all collections (/shop.html); Shop new arrivals (/new-arrivals.html); See best sellers (/best-sellers.html)
 
 ## Jewellery | Rinqsy Jewellery — /jewellery.html
 Shop the Rinqsy Jewellery collection of earrings, necklaces, bracelets and rings.
@@ -245,6 +244,23 @@ PRODUCTS AND PRICES (extracted from the public product catalogue):
 OWNER-MAINTAINED VERIFIED INFORMATION:
 WEBSITE DESCRIPTION:
 Rinqsy Jewellery is an online artificial jewellery and watch boutique. The store presents earrings, necklaces, bracelets, rings, and watches for customers in Pakistan.
+
+BRAND INFORMATION:
+- Brand: Rinqsy Jewellery.
+- Style: Elegant, modern artificial jewellery and watches.
+- Audience: Adults aged 18 and over.
+
+PRODUCT CATEGORIES:
+- Earrings
+- Necklaces
+- Bracelets
+- Rings
+- Watches
+
+PRODUCT SEARCH RULE:
+- Product names, prices, descriptions, images and detail links must come from the live/storefront catalogue.
+- Never invent or promise a product, discount, stock count or availability.
+- A catalogue result with stock above zero may be presented as available. If inventory status cannot be verified, say so.
 
 AUDIENCE:
 The store owner has confirmed that Rinqsy is intended for adults aged 18 and over. The chatbot requires users to confirm that they are at least 18 before sending a message. This is a self-declaration, not identity or age verification.

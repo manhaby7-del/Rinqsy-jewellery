@@ -3,6 +3,8 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { generateReply } = require('../services/gemini-provider');
 const { getKnowledge, getKnowledgeStatus, getSources } = require('../services/chat-knowledge');
+const ChatFeedback = require('../models/ChatFeedback');
+const { classifyIntent, searchProducts, productReply } = require('../services/chat-products');
 
 const router = express.Router();
 const sessions = new Map();
@@ -47,7 +49,7 @@ function purgeExpiredSessions(now = Date.now()) {
 function makeSession(now = Date.now()) {
     purgeExpiredSessions(now);
     const id = crypto.randomUUID();
-    const session = { messages: [], updatedAt: now, expiresAt: now + sessionTtlMs, busy: false };
+    const session = { messages: [], lastIntent: null, lastQuery: null, updatedAt: now, expiresAt: now + sessionTtlMs, busy: false };
     sessions.set(id, session);
     return { id, session };
 }
@@ -56,6 +58,28 @@ function updateSession(session, messages, now = Date.now()) {
     session.messages = messages.slice(-maxHistoryMessages);
     session.updatedAt = now;
     session.expiresAt = now + sessionTtlMs;
+}
+
+function directReply(intent) {
+    if (intent === 'payment') {
+        return 'Rinqsy currently accepts **Cash on Delivery (COD) only**. Please do not send card details or bank information in chat.';
+    }
+    if (intent === 'delivery') {
+        return 'Delivery is available across Pakistan to courier-serviceable locations. Standard delivery is **Rs. 250**, and eligible orders with a merchandise subtotal of **Rs. 5,000 or more** receive free delivery.';
+    }
+    if (intent === 'tracking') {
+        return 'Please contact Rinqsy support with your order details: [support_rinqsy@gmail.com](mailto:support_rinqsy@gmail.com) or **+92 332 2958298**.';
+    }
+    if (intent === 'returns') {
+        return 'Please contact Rinqsy support within **3 days of delivery** and obtain approval before returning an item. For personal-choice or size exchanges, the item must be unused, unaltered, tagged and in original packaging; customers pay both delivery legs. Cash refunds are not available. Damage or missing-item claims require an unboxing video. Support may confirm a replacement or resolution after review.';
+    }
+    if (intent === 'support') {
+        return 'You can reach Rinqsy Customer Support at [support_rinqsy@gmail.com](mailto:support_rinqsy@gmail.com) or **+92 332 2958298**. Published opening hours are not available.';
+    }
+    if (intent === 'order') {
+        return 'To place a COD order: browse a product, open it for details, choose **Add to Bag**, review the cart, and complete checkout with your delivery details and customer email. Rinqsy will not confirm an order through chat. Cash on Delivery is the only accepted payment method.';
+    }
+    return null;
 }
 
 function responseError(res, status, code, error) {
@@ -132,6 +156,43 @@ router.post('/clear', (req, res) => {
     res.json({ success: true });
 });
 
+router.post('/feedback', async (req, res) => {
+    const conversationId = req.body?.conversationId;
+    const rating = req.body?.rating;
+    const comment = typeof req.body?.comment === 'string'
+        ? req.body.comment.trim().slice(0, 1000)
+        : '';
+
+    const validRatings = new Set(['very_helpful', 'helpful', 'average', 'not_helpful', 'poor']);
+    if (typeof conversationId !== 'string' || !uuidPattern.test(conversationId)) {
+        return responseError(res, 400, 'INVALID_CONVERSATION', 'A valid chat conversation is required.');
+    }
+    if (!validRatings.has(rating)) {
+        return responseError(res, 400, 'INVALID_RATING', 'Please choose a valid rating.');
+    }
+    if (sessions.get(conversationId)?.expiresAt <= Date.now()) {
+        sessions.delete(conversationId);
+    }
+    if (!sessions.has(conversationId)) {
+        return responseError(res, 410, 'CONVERSATION_EXPIRED', 'This conversation has expired. Your feedback could not be submitted.');
+    }
+
+    try {
+        await ChatFeedback.findOneAndUpdate(
+            { conversationId },
+            { $set: { rating, comment, submittedAt: new Date() } },
+            { upsert: true, returnDocument: 'after', runValidators: true }
+        );
+        return res.json({ success: true });
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.json({ success: true, duplicatePrevented: true });
+        }
+        console.error(`Chat feedback could not be saved: ${error.message}`);
+        return responseError(res, 503, 'FEEDBACK_UNAVAILABLE', 'Feedback could not be saved right now. Please try again later.');
+    }
+});
+
 router.post('/', chatLimiter, async (req, res) => {
     const body = req.body;
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -147,10 +208,6 @@ router.post('/', chatLimiter, async (req, res) => {
     if (!message) return responseError(res, 400, 'EMPTY_MESSAGE', 'Please enter a message.');
     if (message.length > maxInputLength) {
         return responseError(res, 400, 'MESSAGE_TOO_LONG', `Please keep your message under ${maxInputLength} characters.`);
-    }
-
-    if (!process.env.GEMINI_API_KEY?.trim()) {
-        return responseError(res, 503, 'AI_NOT_CONFIGURED', 'The AI chat service has not been configured yet. Please contact the store for help.');
     }
 
     const now = Date.now();
@@ -184,9 +241,53 @@ router.post('/', chatLimiter, async (req, res) => {
     }
 
     session.busy = true;
+    const sources = getSources();
     try {
+        const intent = classifyIntent(message);
+        if (intent !== 'general') {
+            if (intent === 'products') {
+                const followUp = /^(show|find|any|more|other|similar|those|them|next)\b/i.test(message.trim()) &&
+                    session.lastQuery;
+                const result = await searchProducts(followUp ? `${session.lastQuery} ${message}` : message);
+                session.lastIntent = 'products';
+                session.lastQuery = message;
+                updateSession(session, [
+                    ...session.messages,
+                    { role: 'user', text: message },
+                    { role: 'model', text: productReply(result) }
+                ]);
+                return res.json({
+                    success: true,
+                    reply: productReply(result),
+                    products: result.products,
+                    sources,
+                    conversationId
+                });
+            }
+
+            const reply = directReply(intent);
+            if (reply) {
+                session.lastIntent = intent;
+                session.lastQuery = message;
+                updateSession(session, [
+                    ...session.messages,
+                    { role: 'user', text: message },
+                    { role: 'model', text: reply }
+                ]);
+                return res.json({
+                    success: true,
+                    reply,
+                    products: [],
+                    sources,
+                    conversationId
+                });
+            }
+        }
+
+        if (!process.env.GEMINI_API_KEY?.trim()) {
+            throw Object.assign(new Error('Gemini is not configured.'), { code: 'AI_NOT_CONFIGURED' });
+        }
         const systemInstruction = getKnowledge();
-        const sources = getSources();
         const history = session.messages
             .map(turn => `${turn.role === 'user' ? 'Customer' : 'Rinqsy Assistant'}: ${turn.text}`)
             .join('\n');

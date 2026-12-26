@@ -1,6 +1,23 @@
 WEBSITE DESCRIPTION:
 Rinqsy Jewellery is an online artificial jewellery and watch boutique. The store presents earrings, necklaces, bracelets, rings, and watches for customers in Pakistan.
 
+BRAND INFORMATION:
+- Brand: Rinqsy Jewellery.
+- Style: Elegant, modern artificial jewellery and watches.
+- Audience: Adults aged 18 and over.
+
+PRODUCT CATEGORIES:
+- Earrings
+- Necklaces
+- Bracelets
+- Rings
+- Watches
+
+PRODUCT SEARCH RULE:
+- Product names, prices, descriptions, images and detail links must come from the live/storefront catalogue.
+- Never invent or promise a product, discount, stock count or availability.
+- A catalogue result with stock above zero may be presented as available. If inventory status cannot be verified, say so.
+
 AUDIENCE:
 The store owner has confirmed that Rinqsy is intended for adults aged 18 and over. The chatbot requires users to confirm that they are at least 18 before sending a message. This is a self-declaration, not identity or age verification.
 

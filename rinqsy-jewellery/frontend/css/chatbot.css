@@ -255,6 +255,157 @@
     background: #FAF8F4;
 }
 
+.rinqsy-chat-welcome-question {
+    display: block;
+    margin-top: 14px;
+    color: var(--chat-ink);
+    font-size: 13px;
+}
+
+.rinqsy-chat-suggestions-more {
+    text-align: center !important;
+    color: #805b2f !important;
+    font-weight: 700;
+}
+
+.rinqsy-chat-product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.rinqsy-chat-product-card {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 9px;
+    overflow: hidden;
+    border: 1px solid var(--chat-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.rinqsy-chat-product-card img {
+    width: 82px;
+    height: 100%;
+    min-height: 112px;
+    object-fit: cover;
+}
+
+.rinqsy-chat-product-card-details {
+    min-width: 0;
+    padding: 8px 8px 8px 0;
+}
+
+.rinqsy-chat-product-card-details strong,
+.rinqsy-chat-product-price,
+.rinqsy-chat-product-card-details small {
+    display: block;
+}
+
+.rinqsy-chat-product-card-details strong {
+    font-size: 12px;
+}
+
+.rinqsy-chat-product-price {
+    margin-top: 3px;
+    color: #70512b;
+    font-weight: 700;
+}
+
+.rinqsy-chat-product-price s {
+    margin-left: 4px;
+    color: var(--chat-muted);
+    font-size: 10px;
+}
+
+.rinqsy-chat-product-card-details small {
+    margin-top: 2px;
+    color: #315b39;
+    font-size: 9px;
+}
+
+.rinqsy-chat-product-card-details p {
+    margin: 5px 0;
+    color: var(--chat-muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.rinqsy-chat-product-card-details a {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: #101827;
+    color: #fff !important;
+    font-size: 10px;
+    text-decoration: none !important;
+}
+
+.rinqsy-chat-feedback {
+    align-self: stretch;
+    margin-top: 4px;
+    padding: 10px;
+    border: 1px solid var(--chat-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.rinqsy-chat-feedback-ratings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 8px 0;
+}
+
+.rinqsy-chat-feedback-ratings button {
+    min-height: 30px;
+    padding: 5px 7px;
+    border: 1px solid var(--chat-line);
+    border-radius: 7px;
+    background: #FAF8F4;
+    color: var(--chat-ink);
+    cursor: pointer;
+    font-size: 9px;
+}
+
+.rinqsy-chat-feedback-ratings button.is-selected {
+    border-color: var(--chat-gold);
+    background: #f1e6d4;
+}
+
+.rinqsy-chat-feedback label,
+.rinqsy-chat-feedback label span {
+    display: block;
+}
+
+.rinqsy-chat-feedback label span {
+    margin-bottom: 4px;
+    color: var(--chat-muted);
+    font-size: 9px;
+}
+
+.rinqsy-chat-feedback textarea {
+    width: 100%;
+    resize: vertical;
+    border: 1px solid #ddd6ce;
+    border-radius: 7px;
+    padding: 7px;
+    font-size: 10px;
+}
+
+.rinqsy-chat-feedback-submit {
+    margin-top: 7px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: #101827;
+    color: #fff;
+    cursor: pointer;
+    font-size: 10px;
+}
+
 .rinqsy-chat-setup-notice {
     margin-top: 14px !important;
     color: #80552b !important;

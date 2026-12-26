@@ -7,11 +7,18 @@
     };
     const maxInputLength = 1000;
     const quickQuestions = [
-        'What payment methods do you accept?',
-        'How much is delivery?',
-        'What is your exchange policy?',
-        'How can I contact Rinqsy?',
-        'Show me the jewellery collections.'
+        ['Explore Jewellery', 'Show me the jewellery collection'],
+        ['New Arrivals', 'Show me new arrivals'],
+        ['Best Sellers', 'Show me best sellers'],
+        ['Find Earrings', 'Show me earrings'],
+        ['Explore Necklaces', 'Show me necklaces'],
+        ['Find Bracelets', 'Show me bracelets'],
+        ['Explore Rings', 'Show me rings'],
+        ['Luxury Watches', 'Show me luxury watches'],
+        ['Delivery Information', 'How much is delivery and where do you deliver?'],
+        ['Payment Methods', 'What payment methods do you accept?'],
+        ['Track My Order', 'How can I track my order?'],
+        ['Contact Customer Support', 'How can I contact Rinqsy customer support?']
     ];
     const state = {
         ageConfirmed: readStorage(storageKeys.age) === 'yes',
@@ -21,7 +28,9 @@
         configured: false,
         statusMessage: 'Checking chat setup…',
         statusType: 'loading',
-        pending: false
+        pending: false,
+        showAllSuggestions: false,
+        feedbackSubmitted: false
     };
 
     const css = document.createElement('link');
@@ -104,8 +113,9 @@
                     </div>
                     <div class="rinqsy-chat-welcome" hidden>
                         <img class="rinqsy-chat-logo" src="assets/images/rinqsy-chatbot-emblem.png" alt="" aria-hidden="true">
-                        <h2>How can I help?</h2>
-                        <p>Ask about Rinqsy products, delivery, payment, or published store policies. I’m an AI assistant and may make mistakes.</p>
+                        <h2>Welcome to Rinqsy Jewellery! ✨</h2>
+                        <p>I’m your personal jewellery shopping assistant. I can help you discover beautiful jewellery, find your favourite pieces and answer your shopping questions.</p>
+                        <strong class="rinqsy-chat-welcome-question">How can I help you today?</strong>
                         <div class="rinqsy-chat-suggestions" aria-label="Suggested questions"></div>
                         <p class="rinqsy-chat-privacy">Your current chat stays in this browser tab and temporary server memory. Google processes messages under the applicable Gemini API terms.</p>
                     </div>
@@ -154,12 +164,25 @@
         root.querySelector('.rinqsy-chat-suggestions')?.addEventListener('click', event => {
             const button = event.target.closest('button[data-question]');
             if (button) sendMessage(root, button.dataset.question);
+            const more = event.target.closest('button[data-suggestions-more]');
+            if (more) {
+                state.showAllSuggestions = !state.showAllSuggestions;
+                render(root);
+            }
         });
         root.querySelector('.rinqsy-chat-messages')?.addEventListener('click', event => {
             const retry = event.target.closest('button[data-retry]');
             if (retry) retryMessage(root, Number(retry.dataset.retry));
             const copy = event.target.closest('button[data-copy]');
             if (copy) copyMessage(root, Number(copy.dataset.copy));
+            const feedbackRating = event.target.closest('button[data-feedback-rating]');
+            if (feedbackRating) {
+                const form = root.querySelector('.rinqsy-chat-feedback');
+                form?.querySelectorAll('[data-feedback-rating]').forEach(button =>
+                    button.classList.toggle('is-selected', button === feedbackRating)
+                );
+                form.dataset.rating = feedbackRating.dataset.feedbackRating;
+            }
         });
         input?.addEventListener('input', () => {
             input.style.height = 'auto';
@@ -175,6 +198,12 @@
         form?.addEventListener('submit', event => {
             event.preventDefault();
             sendMessage(root, input.value);
+        });
+        root.addEventListener('submit', event => {
+            if (event.target.matches('.rinqsy-chat-feedback')) {
+                event.preventDefault();
+                submitFeedback(root, event.target);
+            }
         });
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && panel && !panel.hidden && !isFullPage) closePanel(root);
@@ -241,14 +270,22 @@
         if (clearButton) clearButton.disabled = state.pending;
 
         const suggestions = root.querySelector('.rinqsy-chat-suggestions');
-        if (suggestions && !suggestions.childElementCount) {
-            for (const question of quickQuestions) {
+        if (suggestions) {
+            suggestions.replaceChildren();
+            const visible = state.showAllSuggestions ? quickQuestions : quickQuestions.slice(0, 6);
+            for (const [label, question] of visible) {
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.dataset.question = question;
-                button.textContent = question;
+                button.textContent = label;
                 suggestions.append(button);
             }
+            const more = document.createElement('button');
+            more.type = 'button';
+            more.className = 'rinqsy-chat-suggestions-more';
+            more.dataset.suggestionsMore = 'true';
+            more.textContent = state.showAllSuggestions ? 'Show fewer options' : 'View more options';
+            suggestions.append(more);
         }
         suggestions?.querySelectorAll('button').forEach(button => {
             button.disabled = !state.configured || state.pending;
@@ -282,6 +319,9 @@
             bubble.append(content);
 
             if (message.role === 'assistant') {
+                if (Array.isArray(message.products) && message.products.length) {
+                    renderProductCards(bubble, message.products);
+                }
                 const copy = document.createElement('button');
                 copy.type = 'button';
                 copy.className = 'rinqsy-chat-copy';
@@ -315,6 +355,7 @@
         } else {
             typing?.remove();
         }
+        renderFeedback(root, log);
         log.scrollTop = log.scrollHeight;
         const input = root.querySelector('#rinqsy-chat-input');
         if (input) input.disabled = !state.ageConfirmed || !state.configured || state.pending;
@@ -370,7 +411,12 @@
             state.sources = new Set((result.sources || [])
                 .filter(source => typeof source.path === 'string')
                 .map(source => source.path.split('?')[0]));
-            state.messages.push({ role: 'assistant', text: result.reply, time: Date.now() });
+            state.messages.push({
+                role: 'assistant',
+                text: result.reply,
+                products: Array.isArray(result.products) ? result.products : [],
+                time: Date.now()
+            });
             state.statusMessage = 'AI response received';
             state.statusType = 'ready';
         } catch (error) {
@@ -421,6 +467,7 @@
         const previousId = state.conversationId;
         state.messages = [];
         state.conversationId = null;
+        state.feedbackSubmitted = false;
         saveMessages();
         render(root);
         if (!previousId) return;
@@ -446,6 +493,99 @@
             console.warn('Assistant response could not be copied:', error.name || 'CLIPBOARD_UNAVAILABLE');
         }
         root.querySelector('.rinqsy-chat-status').textContent = state.statusMessage;
+    }
+
+    function renderProductCards(container, products) {
+        const grid = document.createElement('div');
+        grid.className = 'rinqsy-chat-product-grid';
+        for (const product of products) {
+            if (!product || !product.id || !product.name) continue;
+            const card = document.createElement('article');
+            card.className = 'rinqsy-chat-product-card';
+            const image = document.createElement('img');
+            image.src = product.image || '';
+            image.alt = product.name;
+            image.loading = 'lazy';
+            const details = document.createElement('div');
+            details.className = 'rinqsy-chat-product-card-details';
+            const name = document.createElement('strong');
+            name.textContent = product.name;
+            const price = document.createElement('span');
+            price.className = 'rinqsy-chat-product-price';
+            price.textContent = `Rs. ${Number(product.price).toLocaleString('en-PK')}`;
+            if (product.oldPrice && product.oldPrice > product.price) {
+                const oldPrice = document.createElement('s');
+                oldPrice.textContent = `Rs. ${Number(product.oldPrice).toLocaleString('en-PK')}`;
+                price.append(document.createTextNode('  '), oldPrice);
+            }
+            const availability = document.createElement('small');
+            availability.textContent = product.stock > 0 ? 'Available in catalogue' : 'Availability not confirmed';
+            const description = document.createElement('p');
+            description.textContent = product.description || '';
+            const link = document.createElement('a');
+            link.href = `/product-details.html?id=${encodeURIComponent(product.id)}`;
+            link.textContent = 'View Product';
+            details.append(name, price, availability, description, link);
+            card.append(image, details);
+            grid.append(card);
+        }
+        if (grid.childElementCount) container.append(grid);
+    }
+
+    function renderFeedback(root, log) {
+        if (state.feedbackSubmitted || !state.conversationId) return;
+        const assistantCount = state.messages.filter(message => message.role === 'assistant').length;
+        if (assistantCount < 2) return;
+
+        const form = document.createElement('form');
+        form.className = 'rinqsy-chat-feedback';
+        form.dataset.rating = '';
+        form.innerHTML = `
+            <strong>How was your experience with Rinqsy Assistant?</strong>
+            <div class="rinqsy-chat-feedback-ratings" aria-label="Customer experience rating">
+                <button type="button" data-feedback-rating="very_helpful">Very helpful</button>
+                <button type="button" data-feedback-rating="helpful">Helpful</button>
+                <button type="button" data-feedback-rating="average">Average</button>
+                <button type="button" data-feedback-rating="not_helpful">Not helpful</button>
+                <button type="button" data-feedback-rating="poor">Poor</button>
+            </div>
+            <label>
+                <span>Tell us how we can improve (optional)</span>
+                <textarea name="comment" maxlength="1000" rows="2"></textarea>
+            </label>
+            <button class="rinqsy-chat-feedback-submit" type="submit">Send feedback</button>
+        `;
+        log.append(form);
+    }
+
+    async function submitFeedback(root, form) {
+        const rating = form.dataset.rating;
+        if (!rating) {
+            root.querySelector('.rinqsy-chat-status').textContent = 'Please choose a rating.';
+            return;
+        }
+        const comment = form.elements.comment?.value || '';
+        try {
+            const response = await fetch('/api/chat/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({
+                    conversationId: state.conversationId,
+                    rating,
+                    comment
+                })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'Feedback could not be saved.');
+            state.feedbackSubmitted = true;
+            form.replaceChildren();
+            const thanks = document.createElement('strong');
+            thanks.textContent = 'Thank you — your feedback helps Rinqsy improve.';
+            form.append(thanks);
+        } catch (error) {
+            root.querySelector('.rinqsy-chat-status').textContent =
+                error.message || 'Feedback could not be saved right now.';
+        }
     }
 
     function renderMarkdown(container, markdown, allowedPaths) {
